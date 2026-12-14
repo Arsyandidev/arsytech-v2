@@ -38,8 +38,9 @@
             @endif
           </div>
           <div class="ft">
+            <a href="{{ route('dashboard.galeri.index', ['klien' => $client->id]) }}" class="btn btn-soft btn-sm me-auto" title="Album galeri klien ini"><i class="bi bi-images me-1"></i>{{ $client->galleries_count }} album</a>
             <a href="{{ route('dashboard.klien.edit', $client) }}" class="btn btn-icon btn-soft" title="Ubah"><i class="bi bi-pencil"></i></a>
-            <form method="post" action="{{ route('dashboard.klien.destroy', $client) }}" data-confirm="Hapus klien &quot;{{ $client->name }}&quot; beserta logonya?">
+            <form method="post" action="{{ route('dashboard.klien.destroy', $client) }}" data-confirm="Hapus klien &quot;{{ $client->name }}&quot; beserta logonya?{{ $client->galleries_count ? ' '.$client->galleries_count.' album galerinya tidak ikut terhapus dan akan dipindahkan ke Tanpa klien.' : '' }}">
               @csrf
               @method('DELETE')
               <button type="submit" class="btn btn-icon btn-soft-danger" title="Hapus"><i class="bi bi-trash3"></i></button>

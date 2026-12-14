@@ -4,12 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Gallery extends Model
 {
     protected $fillable = [
+        'client_id',
         'title',
         'slug',
         'description',
@@ -21,6 +23,11 @@ class Gallery extends Model
         'event_date' => 'date',
         'is_published' => 'boolean',
     ];
+
+    public function client(): BelongsTo
+    {
+        return $this->belongsTo(Client::class);
+    }
 
     public function photos(): HasMany
     {
@@ -35,6 +42,11 @@ class Gallery extends Model
     public function scopePublished(Builder $query): void
     {
         $query->where('is_published', true);
+    }
+
+    public function scopeVisible(Builder $query): void
+    {
+        $query->published()->has('photos');
     }
 
     public function scopeLatestEvent(Builder $query): void

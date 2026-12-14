@@ -35,8 +35,9 @@
         <div class="alert alert-success py-2 small">{{ session('status') }}</div>
       @endif
 
-      <form method="post" action="{{ route('login.store') }}" class="mt-4" novalidate>
+      <form method="post" action="{{ route('login.store') }}" class="mt-4" novalidate @if (\App\Support\Recaptcha::enabled()) data-recaptcha="{{ \App\Support\Recaptcha::siteKey() }}" @endif>
         @csrf
+        <input type="hidden" name="g-recaptcha-response" value="">
         <div class="mb-3">
           <label for="email" class="form-label">Email</label>
           <input type="email" @class(['form-control', 'is-invalid' => $errors->has('email')]) id="email" name="email" value="{{ old('email') }}" autocomplete="username" required autofocus>
@@ -60,6 +61,41 @@
     </div>
   </div>
 </main>
+@if (\App\Support\Recaptcha::enabled())
+<script src="https://www.google.com/recaptcha/api.js?render={{ urlencode(\App\Support\Recaptcha::siteKey()) }}" async defer></script>
+<script>
+document.querySelectorAll('form[data-recaptcha]').forEach(function (form) {
+  var busy = false;
+  form.addEventListener('submit', function (event) {
+    if (form.dataset.verified === '1') {
+      return;
+    }
+    event.preventDefault();
+    if (busy) {
+      return;
+    }
+    var button = form.querySelector('[type="submit"]');
+    if (typeof grecaptcha === 'undefined') {
+      alert('Verifikasi keamanan belum siap. Periksa koneksi internet lalu coba lagi.');
+      return;
+    }
+    busy = true;
+    button.disabled = true;
+    grecaptcha.ready(function () {
+      grecaptcha.execute(form.dataset.recaptcha, { action: 'login' }).then(function (token) {
+        form.querySelector('[name="g-recaptcha-response"]').value = token;
+        form.dataset.verified = '1';
+        form.submit();
+      }, function () {
+        busy = false;
+        button.disabled = false;
+        alert('Verifikasi keamanan gagal dimuat. Muat ulang halaman lalu coba lagi.');
+      });
+    });
+  });
+});
+</script>
+@endif
 <script>
 document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
   btn.addEventListener('click', function () {

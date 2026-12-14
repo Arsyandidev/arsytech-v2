@@ -30,6 +30,7 @@ Route::middleware('track')->group(function () {
     Route::get('/blog/{post:slug}', [BlogController::class, 'show'])->name('blog.show');
 
     Route::get('/galeri', [GaleriController::class, 'index'])->name('galeri.index');
+    Route::get('/galeri/klien/{client:slug}', [GaleriController::class, 'client'])->name('galeri.klien');
     Route::get('/galeri/{gallery:slug}', [GaleriController::class, 'show'])->name('galeri.show');
 });
 

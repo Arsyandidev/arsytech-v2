@@ -4,6 +4,7 @@ namespace App\Support\Analytics;
 
 use App\Content\KategoriSolusi;
 use App\Content\Solusi;
+use App\Models\Client;
 use App\Models\Gallery;
 use App\Models\PageView;
 use App\Models\Post;
@@ -345,6 +346,7 @@ class Report
             'galleries' => Gallery::whereIn('id', $rows->pluck('gallery_id')->filter())->pluck('title', 'id')->all(),
             'post_slugs' => Post::whereIn('slug', $rows->pluck('path')->filter(fn ($path) => str_starts_with((string) $path, '/blog/'))->map(fn ($path) => substr($path, 6)))->pluck('title', 'slug')->all(),
             'gallery_slugs' => Gallery::whereIn('slug', $rows->pluck('path')->filter(fn ($path) => str_starts_with((string) $path, '/galeri/'))->map(fn ($path) => substr($path, 8)))->pluck('title', 'slug')->all(),
+            'client_slugs' => Client::whereIn('slug', $rows->pluck('path')->filter(fn ($path) => str_starts_with((string) $path, '/galeri/klien/'))->map(fn ($path) => substr($path, 14)))->pluck('name', 'slug')->all(),
         ];
     }
 
@@ -366,6 +368,7 @@ class Report
             'blog.index' => 'Blog',
             'blog.show' => $titles['posts'][$row->post_id] ?? $titles['post_slugs'][$slug] ?? 'Artikel: '.$slug,
             'galeri.index' => 'Galeri',
+            'galeri.klien' => 'Galeri klien: '.($titles['client_slugs'][$slug] ?? $slug),
             'galeri.show' => $titles['galleries'][$row->gallery_id] ?? $titles['gallery_slugs'][$slug] ?? 'Album: '.$slug,
             default => null,
         };

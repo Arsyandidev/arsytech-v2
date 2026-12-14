@@ -9,12 +9,13 @@
 @section('content')
 @include('layouts.components.page-head', [
     'title' => e($gallery->title),
-    'meta' => '<span><i class="bi bi-calendar3"></i>'.$gallery->displayDate()->translatedFormat('d F Y').'</span><span><i class="bi bi-images"></i>'.$gallery->photos->count().' media</span>',
-    'back' => route('galeri.index'),
-    'breadcrumbs' => [
-        'Galeri' => route('galeri.index'),
-        e(\Illuminate\Support\Str::limit($gallery->title, 60)) => null,
-    ],
+    'meta' => ($gallery->client ? '<span><i class="bi bi-buildings"></i>'.e($gallery->client->name).'</span>' : '').'<span><i class="bi bi-calendar3"></i>'.$gallery->displayDate()->translatedFormat('d F Y').'</span><span><i class="bi bi-images"></i>'.$gallery->photos->count().' media</span>',
+    'back' => $gallery->client ? route('galeri.klien', $gallery->client) : route('galeri.index'),
+    'breadcrumbs' => array_merge(
+        ['Galeri' => route('galeri.index')],
+        $gallery->client ? [e(\Illuminate\Support\Str::limit($gallery->client->name, 40)) => route('galeri.klien', $gallery->client)] : [],
+        [e(\Illuminate\Support\Str::limit($gallery->title, 60)) => null],
+    ),
 ])
 
 <section class="section">

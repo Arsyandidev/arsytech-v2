@@ -3,7 +3,7 @@
 @section('title', $gallery->exists ? 'Ubah album' : 'Buat album')
 
 @section('crumbs')
-  <a href="{{ route('dashboard.galeri.index') }}">Galeri</a> / {{ $gallery->exists ? \Illuminate\Support\Str::limit($gallery->title, 40) : 'Album baru' }}
+  <a href="{{ route('dashboard.galeri.index') }}">Galeri</a> / <a href="{{ route('dashboard.galeri.index', ['klien' => $gallery->client_id ?? 'lainnya']) }}">{{ \Illuminate\Support\Str::limit(optional($clients->firstWhere('id', $gallery->client_id))->name ?? 'Tanpa klien', 30) }}</a> / {{ $gallery->exists ? \Illuminate\Support\Str::limit($gallery->title, 40) : 'Album baru' }}
 @endsection
 
 @section('actions')
@@ -22,6 +22,17 @@
       @endif
       <div class="panel-head"><h2>Detail album</h2></div>
       <div class="panel-body">
+        <div class="mb-3">
+          <label for="client_id" class="form-label">Klien</label>
+          <select @class(['form-select', 'is-invalid' => $errors->has('client_id')]) id="client_id" name="client_id">
+            <option value="">Tanpa klien (kegiatan internal)</option>
+            @foreach ($clients as $option)
+              <option value="{{ $option->id }}" @selected((string) old('client_id', $gallery->client_id) === (string) $option->id)>{{ $option->name }}</option>
+            @endforeach
+          </select>
+          @error('client_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+          <div class="form-hint">Klien belum ada? <a href="{{ route('dashboard.klien.create') }}">Tambahkan logo &amp; nama klien</a> terlebih dahulu.</div>
+        </div>
         <div class="mb-3">
           <label for="title" class="form-label">Judul</label>
           <input type="text" @class(['form-control', 'is-invalid' => $errors->has('title')]) id="title" name="title" value="{{ old('title', $gallery->title) }}" maxlength="200" placeholder="Misalnya: Kick-off proyek ERP PT Sumber Makmur" data-slug-source="#slug" required>

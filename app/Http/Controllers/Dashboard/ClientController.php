@@ -13,7 +13,7 @@ class ClientController extends Controller
     public function index()
     {
         return view('dashboard.clients.index', [
-            'clients' => Client::ordered()->get(),
+            'clients' => Client::withCount('galleries')->ordered()->get(),
         ]);
     }
 
